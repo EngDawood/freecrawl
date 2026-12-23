@@ -12,12 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@freecrawl/ui/components/ui/dropdown-menu';
 import { cn } from '@freecrawl/ui/lib/utils';
-import { IconBook } from '@tabler/icons-react';
 import { LogOut, Menu } from 'lucide-react';
 import Link from 'next/link';
 import type { NavigationMode } from '@/hooks/use-navigation-mode';
 import { getAppRoute } from '@/lib/navigation-config';
-import { DOCS_URL, siteConfig } from '@/lib/site-config';
+import { siteConfig } from '@/lib/site-config';
 import { logout } from '@/query/session.client';
 import { LayoutViewToggle } from '../layout-toggle';
 
@@ -80,13 +79,6 @@ export function UserDropdown({
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
-
-        <a href={DOCS_URL} rel="noopener noreferrer" target="_blank">
-          <DropdownMenuItem className="flex w-full items-center justify-between">
-            Documentation
-            <IconBook />
-          </DropdownMenuItem>
-        </a>
 
         <a
           href={siteConfig.links.github}

@@ -12,10 +12,9 @@ import {
 } from '@freecrawl/ui/components/ui/tooltip';
 import { useMediaQuery } from '@freecrawl/ui/hooks/use-media-query';
 import { cn } from '@freecrawl/ui/lib/utils';
-import { IconBook } from '@tabler/icons-react';
 import Link from 'next/link';
 import type { NavigationMode } from '@/hooks/use-navigation-mode';
-import { DOCS_URL, siteConfig } from '@/lib/site-config';
+import { siteConfig } from '@/lib/site-config';
 import { FreecrawlLogo } from '../freecrawl-logo';
 import { LayoutToggle } from '../layout-toggle';
 import { UserDropdown } from '../user/user-dropdown';
@@ -26,7 +25,6 @@ export interface SiteHeaderProps {
   enableThemeToggle?: boolean;
   enableTitle?: boolean;
   enableLayoutToggle?: boolean;
-  enableDocsLink?: boolean;
   enableLayoutViewToggle?: boolean;
   enableGithubLink?: boolean;
   logoScale?: number;
@@ -38,7 +36,6 @@ export function SiteHeader({
   className,
   navigationMode,
   enableTitle = true,
-  enableDocsLink = true,
   enableGithubLink = true,
   enableThemeToggle = false,
   enableLayoutToggle = false,
@@ -94,31 +91,6 @@ export function SiteHeader({
             enableThemeToggle && <ThemeToggle key="theme" />,
             enableLayoutToggle && (
               <LayoutToggle currentMode={navigationMode} key="layout" />
-            ),
-            enableDocsLink && (
-              <Tooltip key="docs">
-                <TooltipTrigger asChild>
-                  <Button
-                    asChild
-                    className="text-muted-foreground"
-                    size="icon"
-                    variant="ghost"
-                  >
-                    <Link
-                      className="font-medium text-muted-foreground text-sm hover:text-foreground"
-                      href={DOCS_URL}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      <IconBook />
-                      <span className="sr-only">Docs</span>
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Docs</p>
-                </TooltipContent>
-              </Tooltip>
             ),
             enableFeedbackLink && (
               <Tooltip key="feedback">
@@ -182,8 +154,7 @@ export function SiteHeader({
           {(enableGithubLink ||
             enableThemeToggle ||
             enableLayoutToggle ||
-            enableFeedbackLink ||
-            enableDocsLink) && (
+            enableFeedbackLink) && (
             <Separator
               className="mr-1 data-[orientation=vertical]:h-4"
               orientation="vertical"

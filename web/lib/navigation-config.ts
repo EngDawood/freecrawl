@@ -1,12 +1,6 @@
 import type { Icon } from '@tabler/icons-react';
-import {
-  IconBook,
-  IconDashboard,
-  IconKey,
-  IconLogs,
-} from '@tabler/icons-react';
+import { IconDashboard, IconKey, IconLogs } from '@tabler/icons-react';
 import { BASE_APP_PATH } from '@/config';
-import { DOCS_URL } from './site-config';
 
 export const getAppRoute = (path?: string) => {
   const root = BASE_APP_PATH.startsWith('/')
@@ -50,11 +44,5 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     title: 'API Keys',
     url: getAppRoute('/api-keys'),
     icon: IconKey,
-  },
-  {
-    label: 'Docs',
-    title: 'Docs',
-    url: DOCS_URL,
-    icon: IconBook,
   },
 ];
