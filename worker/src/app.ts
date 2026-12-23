@@ -1,7 +1,4 @@
-import { resolveBrandConfigFromEnv } from '@freecrawl/runtime';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { getRuntimeKey } from 'hono/adapter';
-import { getConnInfo } from 'hono/cloudflare-workers';
 import firecrawl from '@/firecrawl/routes';
 import { createContext } from '@/lib/context';
 import createHonoApp from '@/lib/hono/create-hono-app';
@@ -22,36 +19,7 @@ export const EPHEMERAL_CACHE = new Map();
 
 const app = createHonoApp();
 
-// Index & Health check (debug/info)
-app.get('/', async (c) => {
-  const brand = resolveBrandConfigFromEnv(c.env);
-  const info = getConnInfo(c);
-  const apiOrigin = new URL(c.req.url).origin;
-
-  return c.json({
-    message: `Welcome to ${brand.name} API`,
-    brand,
-    runtime: getRuntimeKey(),
-    nodeEnv: c.env.WORKER_NODE_ENV,
-    timestamp: new Date().toISOString(),
-    routes: {
-      app: '/app',
-      docs: '/docs',
-      openapi: '/openapi',
-      read: '/read?=url',
-      links: '/links?=url',
-      logs: '/logs?id=requestId',
-      site: apiOrigin,
-    },
-    connInfo: c.env.WORKER_NODE_ENV === 'development' ? 'development' : info,
-    services: {
-      scrapeService: !!c.var.scrapeService,
-    },
-    authentication: c.var.session?.user
-      ? { ...c.var.session }
-      : 'You are currently not logged in.',
-  });
-});
+app.get('/', (c) => c.redirect('/app'));
 
 // Handle RPC routes first (more specific)
 app.use('/rpc/*', async (c, next) => {

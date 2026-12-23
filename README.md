@@ -35,7 +35,7 @@ Clients send `Authorization: Bearer <token>`. The token is an API key made in th
 
 ## Web app
 
-Open `/app` on the worker and log in with `MCP_OAUTH_PASSWORD`. The login lasts 7 days.
+Open the worker's URL (it redirects to `/app`) and log in with `MCP_OAUTH_PASSWORD`. The login lasts 7 days.
 
 - **Playground**: Get Markdown, Read URL, Extract Links, Scrape Page, Search Web and Map Site, each with its options and a code snippet.
 - **Logs**: past read and links requests from the app, API keys and MCP. Scrape, search and map are not logged.

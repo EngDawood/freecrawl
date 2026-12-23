@@ -42,7 +42,8 @@ const UpdateKeySchema = z
   .refine((changes) => Object.keys(changes).length > 0, 'Nothing to update');
 
 export function isWebAppPath(path: string) {
-  return path === '/app' || path.startsWith('/app/');
+  // `/` only redirects to `/app`.
+  return path === '/' || path === '/app' || path.startsWith('/app/');
 }
 
 async function isLoggedIn(c: AppContext) {
