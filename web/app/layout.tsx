@@ -2,6 +2,7 @@ import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
 import '@freecrawl/ui/globals.css';
+import './arabic-font.css';
 import { Providers } from '@/components/providers';
 import { META_THEME_COLORS, siteConfig } from '@/lib/site-config';
 

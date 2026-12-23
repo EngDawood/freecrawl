@@ -41,7 +41,7 @@ Open `/app` on the worker and log in with `MCP_OAUTH_PASSWORD`. The login lasts 
 - **Logs**: past read and links requests from the app, API keys and MCP. Scrape, search and map are not logged.
 - **API Keys**: create, rename, disable or delete keys. Only a hash is stored, so a key is shown once.
 
-Light, dark and system themes are in the header and the menu.
+Light, dark and system themes are in the header and the menu. Arabic text uses IBM Plex Sans Arabic (OFL-1.1), bundled with the app.
 
 Logging is on (`ENABLE_ACTIVITY_LOGS` in `worker/wrangler.jsonc`), so requested URLs and their results are stored in D1. Set it to `false` to stop storing them.
 

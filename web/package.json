@@ -11,6 +11,7 @@
     "fix": "biome check . --write"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
     "@freecrawl/contracts": "workspace:*",
     "@freecrawl/runtime": "workspace:*",
     "@freecrawl/types": "workspace:*",
@@ -63,9 +64,9 @@
   "devDependencies": {
     "@freecrawl/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "4.1.18",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "19.2.3",
-    "@types/node": "catalog:",
     "@types/react-syntax-highlighter": "15.5.13",
     "babel-plugin-react-compiler": "1.0.0",
     "tailwind-scrollbar": "4.0.2",

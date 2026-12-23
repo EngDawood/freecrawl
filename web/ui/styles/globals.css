@@ -10,6 +10,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* First, so system-ui does not win on Arabic text (see app/arabic-font.css). */
+@theme {
+  --font-sans:
+    "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "IBM Plex Sans Arabic", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
 :root {
   --background: oklch(0.9848 0 0); /* Custom */
   --background-subtle: oklch(1 0 0); /* White */
