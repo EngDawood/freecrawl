@@ -6,8 +6,8 @@ declare namespace Cloudflare {
 		mainModule: typeof import("./src/index");
 	}
 	interface ProductionEnv {
-		DEEPCRAWL_V0_LINKS_STORE: KVNamespace;
-		DEEPCRAWL_V0_READ_STORE: KVNamespace;
+		FREECRAWL_LINKS_STORE: KVNamespace;
+		FREECRAWL_READ_STORE: KVNamespace;
 		DB_V0: D1Database;
 		BROWSER: Fetcher;
 		ASSETS: Fetcher;
@@ -49,8 +49,8 @@ declare namespace Cloudflare {
 		CLOUDFLARE_ACCOUNT_ID: string;
 		CLOUDFLARE_DATABASE_ID: string;
 		CLOUDFLARE_D1_TOKEN: string;
-		DEEPCRAWL_V0_LINKS_STORE: KVNamespace;
-		DEEPCRAWL_V0_READ_STORE: KVNamespace;
+		FREECRAWL_LINKS_STORE: KVNamespace;
+		FREECRAWL_READ_STORE: KVNamespace;
 		DB_V0: D1Database;
 		BROWSER: Fetcher;
 		ASSETS: Fetcher;

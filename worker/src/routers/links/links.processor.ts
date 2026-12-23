@@ -155,7 +155,7 @@ async function processNonTreeRequest({
   if (_ENABLE_LINKS_CACHE && cacheOptions.enabled) {
     try {
       const { value, metadata } =
-        await c.env.DEEPCRAWL_V0_LINKS_STORE.getWithMetadata<{
+        await c.env.FREECRAWL_LINKS_STORE.getWithMetadata<{
           title?: string;
           description?: string;
           timestamp?: string;
@@ -266,7 +266,7 @@ async function processNonTreeRequest({
       try {
         c.executionCtx.waitUntil(
           kvPutWithRetry(
-            c.env.DEEPCRAWL_V0_LINKS_STORE,
+            c.env.FREECRAWL_LINKS_STORE,
             nonTreeCacheKey,
             JSON.stringify(finalResponse),
             {
@@ -688,7 +688,7 @@ export async function processLinksRequest(
     if (_ENABLE_LINKS_CACHE && cacheOptions.enabled) {
       try {
         const { value, metadata } =
-          await c.env.DEEPCRAWL_V0_LINKS_STORE.getWithMetadata<{
+          await c.env.FREECRAWL_LINKS_STORE.getWithMetadata<{
             title?: string;
             description?: string;
             timestamp?: string;
@@ -712,7 +712,7 @@ export async function processLinksRequest(
         }
       } catch (error) {
         logError(
-          `Error reading from DEEPCRAWL_V0_LINKS_STORE for ${rootUrl}:`,
+          `Error reading from FREECRAWL_LINKS_STORE for ${rootUrl}:`,
           error,
         );
         // Proceed without cache if read fails
@@ -864,7 +864,7 @@ export async function processLinksRequest(
 
         c.executionCtx.waitUntil(
           kvPutWithRetry(
-            c.env.DEEPCRAWL_V0_LINKS_STORE,
+            c.env.FREECRAWL_LINKS_STORE,
             // Use rootUrl for platform URLs, targetUrl for non-platform URLs to prevent huge confusing cache
             rootKeyForCache,
             JSON.stringify(treeToStore),

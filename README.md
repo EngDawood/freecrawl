@@ -55,7 +55,7 @@ Search reads Bing's result page. English queries work. In local tests Bing answe
 
 ## Names kept from Deepcrawl
 
-The KV bindings (`DEEPCRAWL_V0_*`) and the D1 database (`DEEPCRAWL_API_DB`) keep their old names because they point at existing data. The `deepcrawl.dev` addresses in the code belong to the upstream project.
+The D1 database (`DEEPCRAWL_API_DB`) keeps its old name because it holds existing data. The `deepcrawl.dev` addresses in the code belong to the upstream project.
 
 ## Future features
 

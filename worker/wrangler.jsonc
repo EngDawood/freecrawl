@@ -16,12 +16,12 @@
   },
   "kv_namespaces": [
     {
-      "binding": "DEEPCRAWL_V0_LINKS_STORE",
+      "binding": "FREECRAWL_LINKS_STORE",
       "id": "9c4eda8577ec4543a2010a88a26db8d8",
       "preview_id": "1a2e067e09c0464cbfc75ef4a08109c9"
     },
     {
-      "binding": "DEEPCRAWL_V0_READ_STORE",
+      "binding": "FREECRAWL_READ_STORE",
       "id": "2b3eee67e3ea4938ac7a7aefd240c257",
       "preview_id": "4c7b0db616454507a24a1235e73e03f6"
     }

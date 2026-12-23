@@ -181,7 +181,7 @@ export async function processReadRequest(
     if (_ENABLE_READ_CACHE && cacheOptions.enabled) {
       try {
         const { value: cachedResult, metadata } =
-          await c.env.DEEPCRAWL_V0_READ_STORE.getWithMetadata<{
+          await c.env.FREECRAWL_READ_STORE.getWithMetadata<{
             title?: string;
             description?: string;
             timestamp?: string;
@@ -318,22 +318,16 @@ export async function processReadRequest(
 
         // non-blocking KV write with waitUntil so it doesn't block the response but still completes reliably
         c.executionCtx.waitUntil(
-          kvPutWithRetry(
-            c.env.DEEPCRAWL_V0_READ_STORE,
-            cacheKey,
-            valueToCache,
-            {
-              // expiration: cacheOptions?.expiration ?? undefined,
-              expirationTtl:
-                cacheOptions.expirationTtl ??
-                DEFAULT_CACHE_OPTIONS.expirationTtl,
-              metadata: {
-                timestamp: new Date().toISOString(),
-                title: readResponse?.title || undefined,
-                description: readResponse?.description || undefined,
-              },
+          kvPutWithRetry(c.env.FREECRAWL_READ_STORE, cacheKey, valueToCache, {
+            // expiration: cacheOptions?.expiration ?? undefined,
+            expirationTtl:
+              cacheOptions.expirationTtl ?? DEFAULT_CACHE_OPTIONS.expirationTtl,
+            metadata: {
+              timestamp: new Date().toISOString(),
+              title: readResponse?.title || undefined,
+              description: readResponse?.description || undefined,
             },
-          ),
+          }),
         );
 
         logDebug(
