@@ -1,0 +1,19 @@
+{
+  "extends": "@freecrawl/typescript-config/base.json",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM"],
+    "verbatimModuleSyntax": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "paths": {
+      "@freecrawl/runtime/*": ["./src/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}
