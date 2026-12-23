@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "freecrawl": {
+      "type": "http",
+      "url": "https://freecrawl.dawod.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FREECRAWL_TOKEN}"
+      }
+    }
+  }
+}

@@ -14,12 +14,12 @@ Default: an API key (`fc_...`) created by the user at `/app/api-keys` with the a
 To mint a token from a shell instead, use an HS256 JWT signed with the worker's `JWT_SECRET`. Arguments are subject and lifetime in seconds (default 3600):
 
 ```bash
-JWT_SECRET=... node skills/freecrawl-api/scripts/mint-jwt.mjs my-app 86400
+JWT_SECRET=... node "${CLAUDE_SKILL_DIR}/scripts/mint-jwt.mjs" my-app 86400
 ```
 
 ```powershell
-$env:JWT_SECRET = Read-Host 'JWT_SECRET' -MaskInput
-node skills/freecrawl-api/scripts/mint-jwt.mjs my-app 86400
+$env:JWT_SECRET = [Net.NetworkCredential]::new('', (Read-Host 'JWT_SECRET' -AsSecureString)).Password
+node "${CLAUDE_SKILL_DIR}/scripts/mint-jwt.mjs" my-app 86400
 ```
 
 Cloudflare never shows a stored secret again. When `JWT_SECRET` is unset, ask the user to set it in their own shell, keeping it out of the chat. A lost one has to be replaced on the worker, which invalidates every token and connector session. Single JWTs cannot be revoked, so keep lifetimes short. Logs are kept per JWT subject; every API key shares the web app's logs.
@@ -46,8 +46,8 @@ curl -H "Authorization: Bearer $TOKEN" "https://freecrawl.dawod.workers.dev/read
 
 ## Options
 
-- `/read`, `/links`, `/logs`: grep `worker/openapi_orpc.yaml` for the schema (`ReadOptions`, the links options). It is 18k lines.
-- `/v1/*`: `worker/src/firecrawl/schemas.ts`. These routes are absent from the OpenAPI spec.
+- `/read`, `/links`, `/logs`: search the spec for the schema (`ReadOptions`, the links options): `GET /openapi`, or [`openapi_orpc.yaml`](https://github.com/EngDawood/freecrawl/blob/main/worker/openapi_orpc.yaml). It is almost 20k lines, so search it instead of reading it.
+- `/v1/*`: [`worker/src/firecrawl/schemas.ts`](https://github.com/EngDawood/freecrawl/blob/main/worker/src/firecrawl/schemas.ts). These routes are absent from the OpenAPI spec.
 
 The Firecrawl routes speak v1: give the SDK this base URL as `apiUrl` and the token as `apiKey`.
 
@@ -60,5 +60,6 @@ The Firecrawl routes speak v1: give the SDK this base URL as `apiUrl` and the to
 | 422 from `/v1/scrape` | the page did not load |
 | 429 | rate limited |
 | 500 from `/read` | often an unsupported file type |
+| 500 from `/v1/*` | a browser error, possibly the quota; read `error` |
 
 PDFs are unsupported: `/read` returns 500, and `/v1/scrape` returns 200 with empty `markdown`. Check the content, not only the status. `/read` also answers 200 with "No content could be extracted" for JavaScript pages; send those to `/v1/scrape`.

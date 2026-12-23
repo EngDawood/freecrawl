@@ -1,0 +1,12 @@
+{
+  "name": "freecrawl",
+  "description": "Claude Code plugin for the freecrawl worker.",
+  "owner": { "name": "EngDawood", "url": "https://github.com/EngDawood" },
+  "plugins": [
+    {
+      "name": "freecrawl",
+      "source": "./plugin",
+      "description": "Read, scrape, search and map the web through a self-hosted freecrawl worker, over MCP or its HTTP API."
+    }
+  ]
+}

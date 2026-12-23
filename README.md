@@ -9,7 +9,8 @@ Self-hosted web reading, scraping and search worker, with an HTTP API, an MCP se
 - `worker`: the worker. Config is in `wrangler.jsonc` (D1 `DB_V0`, two KV namespaces, Browser Rendering `BROWSER`, `AUTH_MODE=jwt`).
 - `web`: the web app, a static Next.js export that the worker serves at `/app`. Its UI is ported from Deepcrawl's dashboard.
 - `worker/packages/*`: workspace libraries the worker imports as `@freecrawl/*` and bundles.
-- `skills/`: agent skills. `freecrawl-mcp` for using the MCP tools, `freecrawl-api` for calling the HTTP API, `freecrawl-dev` for changing and deploying the code.
+- `plugin/`: the Claude Code plugin: the MCP server plus the `freecrawl-mcp` and `freecrawl-api` skills. See [its README](plugin/README.md) to install it.
+- `skills/freecrawl-dev`: agent skill for changing and deploying the code.
 
 ## Usage
 

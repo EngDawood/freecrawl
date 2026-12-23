@@ -1,0 +1,10 @@
+{
+  "name": "freecrawl",
+  "version": "0.1.0",
+  "description": "Read, scrape, search and map the web through a self-hosted freecrawl worker, over MCP or its HTTP API.",
+  "author": { "name": "EngDawood", "url": "https://github.com/EngDawood" },
+  "homepage": "https://github.com/EngDawood/freecrawl/tree/main/plugin",
+  "repository": "https://github.com/EngDawood/freecrawl",
+  "license": "MIT",
+  "keywords": ["web-scraping", "crawler", "search", "markdown", "mcp"]
+}
