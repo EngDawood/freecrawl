@@ -1,0 +1,27 @@
+{
+  "extends": "@freecrawl/typescript-config/base.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./*"],
+      "@freecrawl/contracts/*": ["../worker/packages/contracts/src/*"],
+      "@freecrawl/types/*": ["../worker/packages/types/src/*"],
+      "@freecrawl/ui/*": ["./ui/*"],
+      "@freecrawl/ui/globals.css": ["./ui/styles/globals.css"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "out"]
+}

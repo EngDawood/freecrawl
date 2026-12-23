@@ -1,0 +1,40 @@
+{
+  "name": "@freecrawl/contracts",
+  "version": "0.0.1",
+  "description": "Shared API contracts for Freecrawl services",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && biome ci .",
+    "fix": "biome check . --write"
+  },
+  "dependencies": {
+    "@freecrawl/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@freecrawl/typescript-config": "workspace:*"
+  },
+  "keywords": [
+    "freecrawl",
+    "api",
+    "contracts",
+    "orpc",
+    "openapi"
+  ],
+  "author": "Felix Lu(Lyu) <@felixlu1018>",
+  "license": "MIT"
+}
