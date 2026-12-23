@@ -3,6 +3,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-02-05",
   "compatibility_flags": ["nodejs_compat"],
+  // Serve the worker at https://freecrawl.<account subdomain>.workers.dev
+  "workers_dev": true,
   "placement": { "mode": "smart" },
   "vars": {
     "AUTH_MODE": "jwt",
