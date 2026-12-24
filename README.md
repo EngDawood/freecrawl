@@ -21,7 +21,9 @@ pnpm migrate   # apply D1 migrations (needs CLOUDFLARE_API_TOKEN)
 pnpm run deploy
 ```
 
-Run `pnpm migrate` before the first deploy: API keys need the `api_key` table.
+Run `pnpm migrate` right after the first deploy: API keys need the `api_key` table, and the deploy creates the database.
+
+`wrangler.jsonc` has no resource IDs, so the same config deploys to any Cloudflare account. Wrangler reuses the KV namespaces and D1 database the worker already has, and creates them if they are missing. If your login can reach several accounts, set `CLOUDFLARE_ACCOUNT_ID` to choose one: deploying to the wrong account creates a new, empty worker there.
 
 Two Wrangler secrets are not stored in this repo. `MCP_OAUTH_PASSWORD` (24+ characters) is the password for the web app and for the MCP consent page:
 
