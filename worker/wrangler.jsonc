@@ -14,8 +14,9 @@
     "ENABLE_API_RATE_LIMIT": false,
     "WORKER_NODE_ENV": "production"
   },
-  // No resource IDs: Wrangler reuses what the deployed worker is already bound to
-  // (D1 is matched by database_name) and creates whatever the account lacks.
+  // No resource IDs or names: Wrangler reuses what the deployed worker is already
+  // bound to and creates whatever is missing, named freecrawl-<binding>.
+  // Adding a database_name would detach any deployment whose database is named differently.
   "kv_namespaces": [
     { "binding": "FREECRAWL_LINKS_STORE" },
     { "binding": "FREECRAWL_READ_STORE" }
@@ -23,7 +24,6 @@
   "d1_databases": [
     {
       "binding": "DB_V0",
-      "database_name": "DEEPCRAWL_API_DB",
       "migrations_dir": "./packages/db/db-d1/drizzle"
     }
   ],

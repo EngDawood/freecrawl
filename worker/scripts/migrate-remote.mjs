@@ -1,6 +1,6 @@
-// Applies the D1 migrations to the remote database of the current account.
+// Applies the D1 migrations to the database the deployed worker is bound to.
 // wrangler.jsonc has no database_id, which `d1 migrations apply --remote`
-// requires, so look it up by name and pass it in a temporary config.
+// requires, so read it from the deployed worker and pass a temporary config.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,22 +8,29 @@ import { join, resolve } from 'node:path';
 import { unstable_readConfig } from 'wrangler';
 
 const root = resolve(import.meta.dirname, '..');
-const { d1_databases } = unstable_readConfig({
+const { name, compatibility_date, d1_databases } = unstable_readConfig({
   config: join(root, 'wrangler.jsonc'),
 });
 const db = d1_databases.find(({ binding }) => binding === 'DB_V0');
 
-const list = execFileSync('wrangler', ['d1', 'list', '--json'], {
-  cwd: root,
-  encoding: 'utf8',
-  stdio: ['inherit', 'pipe', 'inherit'],
-});
-// Wrangler may print notices, such as its proxy one, before the JSON.
-const json = list.slice(list.search(/^\[/m));
-const remote = JSON.parse(json).find(({ name }) => name === db.database_name);
+function wranglerJson(...args) {
+  const out = execFileSync('wrangler', [...args, '--name', name, '--json'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['inherit', 'pipe', 'inherit'],
+  });
+  // Wrangler may print notices, such as its proxy one, before the JSON.
+  return JSON.parse(out.slice(out.search(/^[[{]/m)));
+}
+
+const { versions } = wranglerJson('deployments', 'status');
+const version = wranglerJson('versions', 'view', versions[0].version_id);
+const remote = version.resources.bindings.find(
+  (binding) => binding.type === 'd1' && binding.name === db.binding,
+);
 if (!remote) {
   console.error(
-    `No D1 database named ${db.database_name} in this account. Run the first deploy, which creates it.`,
+    `The deployed worker "${name}" has no ${db.binding} database. Deploy first: that creates it.`,
   );
   process.exit(1);
 }
@@ -34,12 +41,12 @@ try {
   writeFileSync(
     config,
     JSON.stringify({
-      name: 'freecrawl',
-      compatibility_date: '2026-02-05',
+      name,
+      compatibility_date,
       d1_databases: [
         {
           ...db,
-          database_id: remote.uuid,
+          database_id: remote.database_id,
           migrations_dir: resolve(root, db.migrations_dir),
         },
       ],
@@ -47,7 +54,7 @@ try {
   );
   execFileSync(
     'wrangler',
-    ['d1', 'migrations', 'apply', 'DB_V0', '--remote', '--config', config],
+    ['d1', 'migrations', 'apply', db.binding, '--remote', '--config', config],
     { cwd: root, stdio: 'inherit' },
   );
 } finally {

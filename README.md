@@ -57,7 +57,7 @@ Search reads Bing's result page. English queries work. In local tests Bing answe
 
 ## Names kept from Deepcrawl
 
-The D1 database (`DEEPCRAWL_API_DB`) keeps its old name because it holds existing data. The `deepcrawl.dev` addresses in the code belong to the upstream project.
+In the original deployment (`freecrawl.dawod.workers.dev`), the D1 database (`DEEPCRAWL_API_DB`) and KV namespaces keep their old names because they hold existing data. New deployments get `freecrawl-…` names. The `deepcrawl.dev` addresses in the code belong to the upstream project.
 
 ## Future features
 
