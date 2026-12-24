@@ -61,7 +61,8 @@ Use the root scripts (`pnpm run deploy`, `pnpm migrate`); bare `pnpm deploy` is 
 - `name` in `wrangler.jsonc` decides which worker is deployed. A name that does not match the existing worker creates a new one without its secrets.
 - `pnpm build` builds the web app and a dry-run bundle; run it before deploying.
 - `AUTH_MODE=jwt`. `JWT_SECRET` is a Wrangler secret (`wrangler secret put JWT_SECRET` from `worker/`), never committed. `MCP_OAUTH_PASSWORD` (24+ characters) gates the web app and the MCP OAuth consent page and is set the same way; without it `/oauth/authorize` returns 503 and nobody can log in to `/app`. `worker/.dev.vars.example` lists secret names only.
-- `pnpm migrate` needs `CLOUDFLARE_API_TOKEN` and applies to the remote D1 `DB_V0`.
+- `pnpm migrate` needs `CLOUDFLARE_API_TOKEN` and applies to the remote D1 `DB_V0`. `wrangler d1 migrations apply --remote` refuses a config without `database_id`, so `worker/scripts/migrate-remote.mjs` reads the ID from the deployed worker first.
+- `wrangler.jsonc` has no KV or D1 IDs on purpose: deploys reuse the worker's current bindings, or create them in a new account. Leave `database_name` out too: a name that differs from the bound database makes the deploy switch to a new, empty one. Set `CLOUDFLARE_ACCOUNT_ID` when the login reaches several accounts.
 
 ## Stale docs
 

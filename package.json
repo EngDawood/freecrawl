@@ -8,7 +8,7 @@
     "build:web": "pnpm -C web build",
     "build": "pnpm build:web && pnpm -C worker exec wrangler deploy --dry-run --minify --outdir dist",
     "deploy": "pnpm build:web && pnpm -C worker exec wrangler deploy --minify",
-    "migrate": "pnpm -C worker exec wrangler d1 migrations apply DB_V0 --remote"
+    "migrate": "pnpm -C worker exec node scripts/migrate-remote.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

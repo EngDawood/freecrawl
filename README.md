@@ -21,7 +21,9 @@ pnpm migrate   # apply D1 migrations (needs CLOUDFLARE_API_TOKEN)
 pnpm run deploy
 ```
 
-Run `pnpm migrate` before the first deploy: API keys need the `api_key` table.
+Run `pnpm migrate` right after the first deploy: API keys need the `api_key` table, and the deploy creates the database.
+
+`wrangler.jsonc` has no resource IDs, so the same config deploys to any Cloudflare account. Wrangler reuses the KV namespaces and D1 database the worker already has, and creates them if they are missing. If your login can reach several accounts, set `CLOUDFLARE_ACCOUNT_ID` to choose one: deploying to the wrong account creates a new, empty worker there.
 
 Two Wrangler secrets are not stored in this repo. `MCP_OAUTH_PASSWORD` (24+ characters) is the password for the web app and for the MCP consent page:
 
@@ -55,7 +57,7 @@ Search reads Bing's result page. English queries work. In local tests Bing answe
 
 ## Names kept from Deepcrawl
 
-The D1 database (`DEEPCRAWL_API_DB`) keeps its old name because it holds existing data. The `deepcrawl.dev` addresses in the code belong to the upstream project.
+In the original deployment (`freecrawl.dawod.workers.dev`), the D1 database (`DEEPCRAWL_API_DB`) and KV namespaces keep their old names because they hold existing data. New deployments get `freecrawl-…` names. The `deepcrawl.dev` addresses in the code belong to the upstream project.
 
 ## Future features
 
