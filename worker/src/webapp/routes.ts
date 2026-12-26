@@ -1,14 +1,5 @@
 import { Hono } from 'hono';
-import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { sign, verify } from 'hono/jwt';
-import { z } from 'zod/v4';
 import firecrawl from '@/firecrawl/routes';
-import {
-  createApiKey,
-  deleteApiKey,
-  listApiKeys,
-  updateApiKey,
-} from '@/lib/api-keys';
 import {
   type AppBindings,
   type AppContext,
@@ -18,45 +9,21 @@ import { rpcHandler } from '@/lib/orpc/rpc.handler';
 import { ownerSession } from '@/lib/owner';
 import { isConfigured, safeEqual } from '@/oauth/oauth';
 import { resolveAuthMode } from '@/utils/auth-mode';
+import { logError } from '@/utils/loggers';
+import api from './api';
+import { currentSession, endSession, startSession } from './session';
 
 /**
  * Serves the static site built from `web/` at /app, gated by
- * MCP_OAUTH_PASSWORD. The login cookie is a JWT without `sub`, so it is
- * rejected as an API bearer, and it only opens the /app/api routes below.
+ * MCP_OAUTH_PASSWORD. The login cookie only opens the /app/api routes below.
  */
 
-const COOKIE = 'freecrawl_app';
 const LOGIN_PATH = '/app/login';
 const RPC_PREFIX = '/app/api/rpc';
-const LOGIN_TTL_S = 7 * 24 * 60 * 60;
-const MAX_KEY_TTL_S = 366 * 24 * 60 * 60;
-
-const KeyName = z.string().trim().min(1).max(64);
-const CreateKeySchema = z.object({
-  name: KeyName.optional(),
-  expiresIn: z.number().int().positive().max(MAX_KEY_TTL_S).optional(),
-});
-const UpdateKeySchema = z
-  .object({ name: KeyName, enabled: z.boolean() })
-  .partial()
-  .refine((changes) => Object.keys(changes).length > 0, 'Nothing to update');
 
 export function isWebAppPath(path: string) {
   // `/` only redirects to `/app`.
   return path === '/' || path === '/app' || path.startsWith('/app/');
-}
-
-async function isLoggedIn(c: AppContext) {
-  const cookie = getCookie(c, COOKIE);
-  if (!cookie) {
-    return false;
-  }
-  try {
-    const payload = await verify(cookie, c.env.JWT_SECRET, { alg: 'HS256' });
-    return payload.use === 'app';
-  } catch {
-    return false;
-  }
 }
 
 /** Serves a built file. Only scripts that are in the HTML get the nonce. */
@@ -110,7 +77,7 @@ webapp.use('/app/*', async (c, next) => {
 });
 
 webapp.get(LOGIN_PATH, async (c) =>
-  (await isLoggedIn(c)) ? c.redirect('/app') : servePage(c),
+  (await currentSession(c)) ? c.redirect('/app') : servePage(c),
 );
 
 webapp.post(LOGIN_PATH, async (c) => {
@@ -123,29 +90,25 @@ webapp.post(LOGIN_PATH, async (c) => {
     return c.json({ error: 'Incorrect password' }, 401);
   }
 
-  const iat = Math.floor(Date.now() / 1000);
-  const cookie = await sign(
-    { use: 'app', iat, exp: iat + LOGIN_TTL_S },
-    c.env.JWT_SECRET,
-    'HS256',
-  );
-  setCookie(c, COOKIE, cookie, {
-    path: '/app',
-    httpOnly: true,
-    sameSite: 'Strict',
-    secure: new URL(c.req.url).protocol === 'https:',
-    maxAge: LOGIN_TTL_S,
-  });
+  try {
+    await startSession(c);
+  } catch (error) {
+    logError('Login not stored:', error);
+    return c.json(
+      { error: 'The login could not be saved. Has `pnpm migrate` been run?' },
+      503,
+    );
+  }
   return c.body(null, 204);
 });
 
-webapp.post('/app/logout', (c) => {
-  deleteCookie(c, COOKIE, { path: '/app' });
+webapp.post('/app/logout', async (c) => {
+  await endSession(c);
   return c.body(null, 204);
 });
 
 webapp.use('/app/api/*', async (c, next) => {
-  if (!(await isLoggedIn(c))) {
+  if (!(await currentSession(c))) {
     return c.json({ error: 'Not logged in' }, 401);
   }
   c.set('session', ownerSession('app'));
@@ -165,35 +128,14 @@ webapp.use(`${RPC_PREFIX}/*`, async (c, next) => {
 /** The browser operations: /app/api/v1/scrape, /search and /map. */
 webapp.route('/app/api', firecrawl);
 
-webapp.get('/app/api/keys', async (c) => c.json(await listApiKeys(c)));
-
-webapp.post('/app/api/keys', async (c) => {
-  const body = CreateKeySchema.safeParse(await c.req.json().catch(() => null));
-  if (!body.success) {
-    return c.json({ error: z.prettifyError(body.error) }, 400);
-  }
-  return c.json(await createApiKey(c, body.data), 201);
-});
-
-webapp.patch('/app/api/keys/:id', async (c) => {
-  const body = UpdateKeySchema.safeParse(await c.req.json().catch(() => null));
-  if (!body.success) {
-    return c.json({ error: z.prettifyError(body.error) }, 400);
-  }
-  const key = await updateApiKey(c, c.req.param('id'), body.data);
-  return key ? c.json(key) : c.json({ error: 'API key not found' }, 404);
-});
-
-webapp.delete('/app/api/keys/:id', async (c) => {
-  const key = await deleteApiKey(c, c.req.param('id'));
-  return key ? c.json(key) : c.json({ error: 'API key not found' }, 404);
-});
+/** Keys, usage, sources and logins. */
+webapp.route('/app/api', api);
 
 webapp.all('/app/api/*', (c) => c.json({ error: 'Not found' }, 404));
 
 for (const path of ['/app', '/app/*']) {
   webapp.get(path, async (c) =>
-    (await isLoggedIn(c)) ? servePage(c) : c.redirect(LOGIN_PATH),
+    (await currentSession(c)) ? servePage(c) : c.redirect(LOGIN_PATH),
   );
 }
 

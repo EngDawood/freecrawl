@@ -31,6 +31,10 @@ export function searchWeb(request: SearchRequest): Promise<ExtractedPage[]> {
   });
 }
 
+/** The result URLs alone, without opening them. */
+export const findUrls = (query: string, limit: number) =>
+  withBrowser((browser) => findResultUrls(browser, query, limit));
+
 export async function mapSite(request: MapRequest): Promise<string[]> {
   const [pageLinks, sitemapLinks] = await Promise.all([
     withBrowser((browser) =>

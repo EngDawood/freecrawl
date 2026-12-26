@@ -9,7 +9,7 @@ Base URL: `https://freecrawl.dawod.workers.dev`. Every path needs `Authorization
 
 ## Token
 
-Default: an API key (`fc_...`) created by the user at `/app/api-keys` with the access password. It is sent as the bearer token or as `x-api-key`, and can be disabled or deleted there.
+Default: an API key (`fc_...`) that the user creates, or copies again, at `/app/api-keys` with the access password. It is sent as the bearer token or as `x-api-key`, and can be disabled or deleted there.
 
 To mint a token from a shell instead, use an HS256 JWT signed with the worker's `JWT_SECRET`. Arguments are subject and lifetime in seconds (default 3600):
 

@@ -1,12 +1,6 @@
-import { PlaygroundOperationClientContent } from '@/components/playground/playground-operation-client';
-import { PGResponseArea } from '@/components/playground/response-area/pg-response-area';
-import { PlaygroundProvider } from '@/contexts/playground-context';
+import type { Metadata } from 'next';
+import { UsagePage } from '@/components/dashboard/usage-page';
 
-export default function DashboardPage() {
-  return (
-    <PlaygroundProvider>
-      <PlaygroundOperationClientContent />
-      <PGResponseArea />
-    </PlaygroundProvider>
-  );
-}
+export const metadata: Metadata = { title: 'Usage' };
+
+export default UsagePage;

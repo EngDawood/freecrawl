@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -122,18 +123,40 @@ export const responseRecord = sqliteTable(
 );
 
 /**
- * API keys created on the web app's API Keys page. Only a SHA-256 hash of the
- * key is stored. The key has 256 random bits, so a fast hash is enough.
+ * API keys created on the web app's API keys page. Calls are checked against a
+ * SHA-256 hash; the key has 256 random bits, so a fast hash is enough.
  */
 export const apiKey = sqliteTable('api_key', {
   id: text('id').primaryKey(),
   name: text('name'),
   start: text('start').notNull(), // First characters, shown in the list
   keyHash: text('key_hash').notNull().unique(),
+  // The key, encrypted, so the web app can copy it. NULL on older keys.
+  keySealed: text('key_sealed'),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
   expiresAt: text('expires_at'), // ISO timestamp, NULL = never
   lastRequest: text('last_request'),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});
+
+/** Tool calls per day (UTC), client and tool. */
+export const toolUsage = sqliteTable(
+  'tool_usage',
+  {
+    day: text('day').notNull(), // YYYY-MM-DD
+    clientId: text('client_id').notNull(), // API key id, 'app' or 'jwt'
+    tool: text('tool').notNull(),
+    ok: integer('ok').notNull(),
+    errors: integer('errors').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.clientId, table.tool] })],
+);
+
+/** Browsers logged in to the web app. Deleting a row logs that browser out. */
+export const appSession = sqliteTable('app_session', {
+  id: text('id').primaryKey(),
+  createdAt: text('created_at').notNull(),
+  expiresAt: text('expires_at').notNull(),
 });
 
 // TypeScript types for all tables

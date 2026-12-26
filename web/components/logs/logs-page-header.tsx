@@ -72,8 +72,8 @@ export function LogsPageHeader() {
 
   return (
     <PageHeader
-      description="Check out your recent request activity logs"
-      title="Activity Logs"
+      description="Past read and links requests, with their results."
+      title="Logs"
     >
       <SpinnerButton
         className="w-28 max-sm:w-full"

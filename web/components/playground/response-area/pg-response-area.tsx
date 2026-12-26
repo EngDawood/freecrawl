@@ -123,11 +123,7 @@ export function PGResponseArea({ className }: PGResponseAreaProps) {
 
   return (
     <div
-      className={cn(
-        'group-has-data-[collapsible=icon]/sidebar-wrapper:scroll-mt-12 group-data-[nav-mode=header]/header-nav-layout:scroll-mt-12 lg:-scroll-mt-0.5',
-        'flex flex-col',
-        'lg:h-[calc(100svh-theme(spacing.16))] lg:group-data-[nav-mode=header]/header-nav-layout:h-[calc(100svh-theme(spacing.12))] lg:group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100svh-theme(spacing.12))]',
-      )}
+      className={cn('flex flex-col max-md:scroll-mt-16 lg:h-svh')}
       id={RESPONSE_SECTION_ID}
     >
       {/* Response Area Header */}
@@ -199,15 +195,7 @@ export function PGResponseArea({ className }: PGResponseAreaProps) {
           <IconHoverButton
             aria-label="Scroll to top"
             className="text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-              const scrollContainer = document.querySelector(
-                '[data-nav-mode] > div.overflow-y-auto, [data-radix-scroll-area-viewport]',
-              );
-              if (scrollContainer) {
-                scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             size="sm"
             type="button"
             variant="outline"

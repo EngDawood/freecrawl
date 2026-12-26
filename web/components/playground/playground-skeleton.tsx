@@ -1,5 +1,3 @@
-import { FreecrawlLogoText } from '../freecrawl-logo';
-import { LoadingSpinner } from '../loading-spinner';
 import { PageContainer, PageTitle } from '../page-elements';
 
 export function PlaygroundSkeleton() {
@@ -18,18 +16,5 @@ export function PlaygroundSkeleton() {
         </span>
       </PageTitle>
     </PageContainer>
-  );
-}
-
-export function DashboardLayoutSkeleton() {
-  return (
-    <div className="container relative mx-auto flex size-full h-svh items-center justify-center">
-      <div className="flex w-full flex-col items-center justify-center gap-4 max-sm:mb-16">
-        <LoadingSpinner size={25} />
-        <FreecrawlLogoText className="animate-pulse text-center text-lg sm:text-2xl">
-          Freecrawl Playground & Dashboard is loading
-        </FreecrawlLogoText>
-      </div>
-    </div>
   );
 }

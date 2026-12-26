@@ -1,60 +1,42 @@
 import type { Icon } from '@tabler/icons-react';
 import {
-  IconBook,
-  IconDashboard,
+  IconAdjustmentsHorizontal,
+  IconChartBar,
   IconKey,
   IconLogs,
+  IconPlug,
+  IconRoute,
+  IconStack2,
+  IconTerminal2,
 } from '@tabler/icons-react';
-import { BASE_APP_PATH } from '@/config';
-import { DOCS_URL } from './site-config';
-
-export const getAppRoute = (path?: string) => {
-  const root = BASE_APP_PATH.startsWith('/')
-    ? BASE_APP_PATH
-    : `/${BASE_APP_PATH}`;
-
-  if (!path) {
-    return root;
-  }
-
-  if (path === root) {
-    return root;
-  }
-
-  const destination = path.startsWith('/') ? path : `/${path}`;
-
-  return `${root}${destination}`.replace(/\/$/, '');
-};
 
 export interface NavigationItem {
-  label?: string;
   title: string;
   url: string;
-  icon?: Icon;
-  isExternal?: boolean;
+  icon: Icon;
 }
 
-export const NAVIGATION_ITEMS: NavigationItem[] = [
+export const NAVIGATION: { title: string; items: NavigationItem[] }[] = [
   {
-    label: 'Playground',
-    title: 'Home',
-    url: getAppRoute(BASE_APP_PATH),
-    icon: IconDashboard,
+    title: 'Dashboard',
+    items: [
+      { title: 'Usage', url: '/app', icon: IconChartBar },
+      { title: 'API keys', url: '/app/api-keys', icon: IconKey },
+      { title: 'MCP', url: '/app/mcp', icon: IconPlug },
+      { title: 'API routes', url: '/app/routes', icon: IconRoute },
+      { title: 'Sources', url: '/app/sources', icon: IconStack2 },
+      {
+        title: 'Settings',
+        url: '/app/settings',
+        icon: IconAdjustmentsHorizontal,
+      },
+    ],
   },
   {
-    title: 'Logs',
-    url: getAppRoute('/logs'),
-    icon: IconLogs,
-  },
-  {
-    title: 'API Keys',
-    url: getAppRoute('/api-keys'),
-    icon: IconKey,
-  },
-  {
-    label: 'Docs',
-    title: 'Docs',
-    url: DOCS_URL,
-    icon: IconBook,
+    title: 'Tools',
+    items: [
+      { title: 'Playground', url: '/app/playground', icon: IconTerminal2 },
+      { title: 'Logs', url: '/app/logs', icon: IconLogs },
+    ],
   },
 ];

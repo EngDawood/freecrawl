@@ -146,6 +146,7 @@ export const jwtAuthMiddleware = createMiddleware<AppBindings>(
         logWarn('🚨 Unknown, disabled or expired API key');
         return unauthorized(c);
       }
+      c.set('apiKeyId', keyId);
       c.set('session', ownerSession(keyId));
       return next();
     }

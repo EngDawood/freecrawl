@@ -14,14 +14,15 @@ Commands live in `package.json` scripts. This file holds what they don't say.
   - `types`: zod schemas and types shared by contracts, handlers and MCP tools.
   - `contracts`: one oRPC contract per endpoint. Handlers implement contracts.
   - `runtime`: env keys, auth mode and brand settings.
-  - `db/db-d1`: D1 schema and migrations for activity logs and API keys.
+  - `db/db-d1`: D1 schema and migrations for activity logs, API keys, usage counts and web app logins.
   - `auth`, `db/db-auth`: Better Auth and its Postgres schema, from upstream. Unused at runtime under `AUTH_MODE=jwt`, but the worker still imports their types and helpers, so the build needs them.
   - `typescript-config`: shared tsconfig.
-- `worker/src/mcp/`: MCP server mounted at `/mcp` in `app.ts`. One file per area in `tools/`, shared result and error helpers in `format.ts`, shared option schemas (reused from `worker/packages/types`) in `options.ts`.
+- `worker/src/mcp/`: MCP server mounted at `/mcp` in `app.ts`. One file per area in `tools/`, shared result and error helpers in `format.ts`, shared option schemas (reused from `worker/packages/types`) in `options.ts`. `serve.ts` runs a request and counts its tool calls.
 - `worker/src/firecrawl/`: Firecrawl v1 routes (`/v1/*`) and the browser code behind them. Plain Hono, not oRPC, so they are absent from the OpenAPI spec. `mcp/tools/browser.ts` calls `service.ts` directly. Needs the `BROWSER` binding.
 - `web/`: the `/app` UI, a Next.js static export ported from Deepcrawl's dashboard. Shared components are in `web/ui`. `web/lib/playground/browser-operations.ts` holds scrape, search and map, which Deepcrawl does not have.
-- `worker/src/webapp/routes.ts`: login cookie, page serving with a nonce CSP, and `/app/api/*`, the cookie-only copy of the API that the page calls.
-- `worker/src/lib/api-keys.ts`: `fc_` keys. `owner.ts` gives the web app, API keys and MCP one user id, so they share logs.
+- `worker/src/webapp/`: the cookie-only side of the app. `routes.ts` serves pages with a nonce CSP and the copy of the API that the playground calls, `api.ts` the dashboard's own `/app/api/*` routes, `session.ts` logins (one D1 row each, so they can be ended), `sources.ts` the source tests.
+- `worker/src/lib/usage.ts`: counts per day, client and tool. A new HTTP route is counted once it is mapped to its MCP tool name there.
+- `worker/src/lib/api-keys.ts`: `fc_` keys; `key-vault.ts` encrypts the copy that can be shown again. `owner.ts` gives the web app, API keys and MCP one user id, so they share logs.
 - `worker/openapi_orpc.yaml`: generated. Regenerate with `pnpm -C worker gen:openapi`; hand edits are overwritten.
 
 ## Add or change an endpoint
