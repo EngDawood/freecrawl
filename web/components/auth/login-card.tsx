@@ -1,70 +1,71 @@
 'use client';
 
-import { Card, CardContent } from '@freecrawl/ui/components/ui/card';
+import { Button } from '@freecrawl/ui/components/ui/button';
 import { Label } from '@freecrawl/ui/components/ui/label';
-import { GalleryVerticalEnd } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { toast } from 'sonner';
-import { SpinnerButton } from '@/components/spinner-button';
+import { BrandMark } from '@/components/layout/brand';
 import { brandName } from '@/lib/brand';
 import { login } from '@/query/session.client';
 import { PasswordInput } from './password-input';
 
-/** Deepcrawl's sign-in card, reduced to the one access password. */
 export function LoginCard() {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
+    setError('');
     try {
       await login(password);
-      // Keep the spinner: the browser is loading the dashboard.
-    } catch (error) {
-      setPassword('');
+      // Stays disabled: the browser is loading the dashboard.
+    } catch (reason) {
       setIsSubmitting(false);
-      toast.error(error instanceof Error ? error.message : 'Login failed');
+      setError(reason instanceof Error ? reason.message : 'Login failed');
     }
   };
 
   return (
-    <div className="w-full md:w-md">
-      <div className="flex flex-col items-center gap-y-2">
-        <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <GalleryVerticalEnd className="size-4" />
-        </div>
-        <h1 className="font-bold text-2xl">Welcome back</h1>
-        <p className="my-2 select-none text-pretty text-center font-medium text-muted-foreground">
-          Enter your access password to open {brandName}.
+    <div className="grid w-full max-w-[380px] content-start gap-5 text-sm">
+      <BrandMark className="size-10" />
+      <div className="grid gap-2">
+        <h1 className="font-semibold text-[22px] leading-tight tracking-tight">
+          {brandName}
+        </h1>
+        <p className="text-muted-foreground">
+          Log in with the worker&apos;s MCP_OAUTH_PASSWORD secret.
         </p>
       </div>
-      <Card className="w-full border-none">
-        <CardContent>
-          <form className="grid w-full gap-6" onSubmit={handleSubmit}>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <PasswordInput
-                autoComplete="current-password"
-                autoFocus
-                disabled={isSubmitting}
-                id="password"
-                onChange={(event) => setPassword(event.target.value)}
-                required
-                value={password}
-              />
-            </div>
-            <SpinnerButton
-              className="w-full text-md"
-              disabled={isSubmitting || !password}
-              isLoading={isSubmitting}
-              type="submit"
-            >
-              Login
-            </SpinnerButton>
-          </form>
-        </CardContent>
-      </Card>
+      <form className="grid gap-3.5" onSubmit={handleSubmit}>
+        <div className="grid gap-1.5">
+          <Label htmlFor="password">Access password</Label>
+          <PasswordInput
+            autoComplete="current-password"
+            autoFocus
+            disabled={isSubmitting}
+            id="password"
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            value={password}
+          />
+        </div>
+        {error && (
+          <p
+            className="wrap-anywhere rounded-lg bg-bad-subtle px-3 py-2.5 text-bad"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
+        <Button
+          className="h-10 w-full"
+          disabled={isSubmitting || !password}
+          type="submit"
+        >
+          Log in
+        </Button>
+      </form>
     </div>
   );
 }

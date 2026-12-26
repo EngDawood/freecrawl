@@ -110,14 +110,7 @@ export const PlaygroundOperationClientContent = ({
   };
 
   return (
-    <PageContainer
-      className={cn(
-        'h-full',
-        // hasResponseData &&
-        //   'min-h-[calc(100svh-(--spacing(16)))] group-data-[nav-mode=header]/header-nav-layout:min-h-[calc(100svh-(--spacing(14))-(--spacing(12)))] sm:group-has-data-[collapsible=icon]/sidebar-wrapper:min-h-[calc(100svh-(--spacing(12)))]',
-      )}
-      id={PLAYGROUND_SECTION_ID}
-    >
+    <PageContainer className="h-full" id={PLAYGROUND_SECTION_ID}>
       <PageTitle
         className="mx-auto mt-28 mb-10 w-full text-center md:mt-[13svh]"
         description="Make any website data AI-ready for agents"

@@ -23,9 +23,13 @@ export async function login(password: string) {
     body: JSON.stringify({ password }),
   });
   if (!response.ok) {
-    throw new Error(
-      response.status === 401 ? 'Incorrect password.' : await response.text(),
-    );
+    // Not every failure is JSON: a worker without its secrets answers in text.
+    const text = await response.text();
+    let message = text;
+    try {
+      message = JSON.parse(text).error ?? text;
+    } catch {}
+    throw new Error(message || `The server answered ${response.status}`);
   }
   window.location.assign('/app');
 }

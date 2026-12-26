@@ -1,13 +1,6 @@
-import { Suspense } from 'react';
-import {
-  ApiKeysPageClient,
-  ApiKeysPageSkeleton,
-} from '@/components/api-keys/api-keys-page-client';
+import type { Metadata } from 'next';
+import { KeysPage } from '@/components/dashboard/keys-page';
 
-export default function ApiKeysPage() {
-  return (
-    <Suspense fallback={<ApiKeysPageSkeleton />}>
-      <ApiKeysPageClient />
-    </Suspense>
-  );
-}
+export const metadata: Metadata = { title: 'API keys' };
+
+export default KeysPage;

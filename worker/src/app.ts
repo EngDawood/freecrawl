@@ -1,10 +1,9 @@
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import firecrawl from '@/firecrawl/routes';
 import { createContext } from '@/lib/context';
 import createHonoApp from '@/lib/hono/create-hono-app';
 import { openAPIHandler } from '@/lib/openapi/openapi.handler';
 import { rpcHandler } from '@/lib/orpc/rpc.handler';
-import { createMcpServer } from '@/mcp/server';
+import { serveMcp } from '@/mcp/serve';
 import oauth from '@/oauth/oauth';
 import webapp from '@/webapp/routes';
 
@@ -45,17 +44,8 @@ app.route('/', webapp);
 // Firecrawl-compatible API (/v1/scrape, /v1/search, /v1/map).
 app.route('/', firecrawl);
 
-// MCP (Streamable HTTP, stateless). Auth runs in the global middleware chain.
-app.all('/mcp', async (c) => {
-  const context = await createContext({ context: c });
-  const server = createMcpServer(context);
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true,
-  });
-  await server.connect(transport);
-  return transport.handleRequest(c.req.raw);
-});
+// MCP. Auth runs in the global middleware chain.
+app.all('/mcp', (c) => serveMcp(c, c.req.raw));
 
 // Handle all other routes with OpenAPI handler
 app.all('*', async (c) => {

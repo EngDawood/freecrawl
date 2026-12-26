@@ -21,7 +21,7 @@ pnpm migrate   # apply D1 migrations (needs CLOUDFLARE_API_TOKEN)
 pnpm run deploy
 ```
 
-Run `pnpm migrate` right after the first deploy: API keys need the `api_key` table, and the deploy creates the database.
+Run `pnpm migrate` right after the first deploy, which creates the database, and after every deploy that adds a migration. Until then nobody can log in to the web app.
 
 `wrangler.jsonc` has no resource IDs, so the same config deploys to any Cloudflare account. Wrangler reuses the KV namespaces and D1 database the worker already has, and creates them if they are missing. If your login can reach several accounts, set `CLOUDFLARE_ACCOUNT_ID` to choose one: deploying to the wrong account creates a new, empty worker there.
 
@@ -39,11 +39,15 @@ Clients send `Authorization: Bearer <token>`. The token is an API key made in th
 
 Open the worker's URL (it redirects to `/app`) and log in with `MCP_OAUTH_PASSWORD`. The login lasts 7 days.
 
+- **Usage**: calls per day, tool and client over the last 7, 30 or 90 days, from MCP, the HTTP API and the app.
+- **API keys**: create, show, copy, rename, regenerate, disable or delete keys, with an optional expiry date and each key's usage. Keys are stored as a hash plus a copy encrypted with `JWT_SECRET`. After that secret changes, and for keys made before this existed, a key still works but has to be regenerated to be copied.
+- **MCP** and **API routes**: ready commands and configs for clients, and the list of tools and routes.
+- **Sources**: a live test of the direct fetch, the browser and Bing.
+- **Settings**: what is on, and the logged-in browsers, which can be logged out.
 - **Playground**: Get Markdown, Read URL, Extract Links, Scrape Page, Search Web and Map Site, each with its options and a code snippet.
 - **Logs**: past read and links requests from the app, API keys and MCP. Scrape, search and map are not logged.
-- **API Keys**: create, rename, disable or delete keys. Only a hash is stored, so a key is shown once.
 
-Light, dark and system themes are in the header and the menu. Arabic text uses IBM Plex Sans Arabic (OFL-1.1), bundled with the app.
+The light and dark switch is in the header. Arabic text uses IBM Plex Sans Arabic (OFL-1.1), bundled with the app.
 
 Logging is on (`ENABLE_ACTIVITY_LOGS` in `worker/wrangler.jsonc`), so requested URLs and their results are stored in D1. Set it to `false` to stop storing them.
 

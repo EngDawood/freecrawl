@@ -1,4 +1,8 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import {
+  McpServer,
+  type RegisteredTool,
+} from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { createRouterClient } from '@orpc/server';
 import type { ORPCContext } from '@/lib/context';
 import { router } from '@/routers';
@@ -7,11 +11,34 @@ import { registerLinksTools } from './tools/links';
 import { registerLogsTools } from './tools/logs';
 import { registerReadTools } from './tools/read';
 
+export type OnToolCall = (tool: string, ok: boolean) => void;
+
+/** Makes every tool registered after this report how each call ended. */
+function reportCalls(server: McpServer, onCall: OnToolCall) {
+  const register = server.registerTool.bind(server) as (
+    name: string,
+    config: unknown,
+    handler: (...args: unknown[]) => Promise<CallToolResult>,
+  ) => RegisteredTool;
+  const reporting: typeof register = (name, config, handler) =>
+    register(name, config, async (...args) => {
+      let ok = false;
+      try {
+        const result = await handler(...args);
+        ok = !result.isError;
+        return result;
+      } finally {
+        onCall(name, ok);
+      }
+    });
+  server.registerTool = reporting as typeof server.registerTool;
+}
+
 /**
  * Builds a per-request MCP server whose tools call the oRPC router in-process,
  * so auth, rate limiting, caching and activity logs match the HTTP API.
  */
-export function createMcpServer(context: ORPCContext) {
+export function createMcpServer(context: ORPCContext, onCall: OnToolCall) {
   const client = createRouterClient(router, { context });
   const server = new McpServer(
     { name: 'freecrawl-mcp-server', version: '0.0.1' },
@@ -21,6 +48,7 @@ export function createMcpServer(context: ORPCContext) {
     },
   );
 
+  reportCalls(server, onCall);
   registerReadTools(server, client);
   registerLinksTools(server, client);
   registerLogsTools(server, client);

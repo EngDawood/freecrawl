@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { LoginCard } from '@/components/auth/login-card';
 
-export const metadata: Metadata = { title: 'Login' };
+export const metadata: Metadata = { title: 'Log in' };
 
 export default function LoginPage() {
   return (
-    <div className="container mx-auto flex min-h-svh flex-col items-center justify-center max-sm:mt-2 max-sm:overflow-y-auto max-sm:p-4">
+    <main className="flex min-h-svh justify-center px-4 pt-[12vh] pb-6">
       <LoginCard />
-    </div>
+    </main>
   );
 }

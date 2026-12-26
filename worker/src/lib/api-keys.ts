@@ -7,8 +7,11 @@ import {
   gt,
   isNull,
   or,
+  sql,
 } from '@freecrawl/db-d1';
 import type { AppContext } from '@/lib/context';
+import { openKey, sealKey } from '@/lib/key-vault';
+import { usageByClient } from '@/lib/usage';
 
 const PREFIX = 'fc_';
 const START_LENGTH = 8;
@@ -55,8 +58,11 @@ export async function verifyApiKey(c: AppContext, key: string) {
   return row.id;
 }
 
-export const listApiKeys = (c: AppContext) =>
-  db(c)
+export async function listApiKeys(c: AppContext) {
+  const usage = new Map(
+    (await usageByClient(c, 30)).map(({ id, ...count }) => [id, count]),
+  );
+  const keys = await db(c)
     .select({
       id: apiKey.id,
       name: apiKey.name,
@@ -64,37 +70,68 @@ export const listApiKeys = (c: AppContext) =>
       enabled: apiKey.enabled,
       expiresAt: apiKey.expiresAt,
       lastRequest: apiKey.lastRequest,
+      copyable: sql<number>`${apiKey.keySealed} IS NOT NULL`,
     })
     .from(apiKey)
     .orderBy(desc(apiKey.createdAt));
+  return keys.map((key) => ({
+    ...key,
+    copyable: Boolean(key.copyable),
+    usage30d: usage.get(key.id) ?? { ok: 0, errors: 0 },
+  }));
+}
 
-/** The only time the full key is available. `expiresIn` is in seconds. */
-export async function createApiKey(
-  c: AppContext,
-  { name, expiresIn }: { name?: string; expiresIn?: number },
-) {
+async function newKey(c: AppContext, id: string) {
   const random = crypto.getRandomValues(new Uint8Array(32));
   const key = PREFIX + Buffer.from(random).toString('base64url');
-  const id = crypto.randomUUID();
-  await db(c)
-    .insert(apiKey)
-    .values({
-      id,
-      name,
+  return {
+    key,
+    columns: {
       start: key.slice(0, START_LENGTH),
       keyHash: await hashKey(key),
-      createdAt: nowIso(),
-      expiresAt: expiresIn
-        ? new Date(Date.now() + expiresIn * 1000).toISOString()
-        : null,
-    });
+      keySealed: await sealKey(c.env.JWT_SECRET, id, key),
+    },
+  };
+}
+
+export async function createApiKey(
+  c: AppContext,
+  { name, expiresAt = null }: { name: string; expiresAt?: string | null },
+) {
+  const id = crypto.randomUUID();
+  const { key, columns } = await newKey(c, id);
+  await db(c)
+    .insert(apiKey)
+    .values({ id, name, expiresAt, createdAt: nowIso(), ...columns });
   return { id, key };
+}
+
+/** Replaces the key. The old one stops working at once. */
+export async function regenerateApiKey(c: AppContext, id: string) {
+  const { key, columns } = await newKey(c, id);
+  const rows = await db(c)
+    .update(apiKey)
+    .set(columns)
+    .where(eq(apiKey.id, id))
+    .returning({ id: apiKey.id });
+  return rows.length ? { id, key } : null;
+}
+
+/** `key` is null when it was never stored or can no longer be decrypted. */
+export async function revealApiKey(c: AppContext, id: string) {
+  const [row] = await db(c)
+    .select({ sealed: apiKey.keySealed })
+    .from(apiKey)
+    .where(eq(apiKey.id, id));
+  return row
+    ? { key: row.sealed && (await openKey(c.env.JWT_SECRET, id, row.sealed)) }
+    : null;
 }
 
 export async function updateApiKey(
   c: AppContext,
   id: string,
-  changes: { name?: string; enabled?: boolean },
+  changes: { name?: string; enabled?: boolean; expiresAt?: string | null },
 ) {
   const rows = await db(c)
     .update(apiKey)

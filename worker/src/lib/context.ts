@@ -20,6 +20,8 @@ export interface AppVariables extends RequestIdVariables {
   customFetcher: typeof fetch;
   /** Current Session */
   session: Session | null;
+  /** Id of the API key that made the request, if one did */
+  apiKeyId?: string;
   /** User IP */
   userIP: string | null;
   /** Rate Limiter */

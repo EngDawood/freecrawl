@@ -43,6 +43,13 @@
       "when": 1798049750358,
       "tag": "0005_api_key",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798326718133,
+      "tag": "0006_dashboard",
+      "breakpoints": true
     }
   ]
 }

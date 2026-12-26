@@ -6,6 +6,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { trimTrailingSlash } from 'hono/trailing-slash';
 import { notFound, serveEmojiFavicon } from 'stoker/middlewares';
 import type { AppBindings } from '@/lib/context';
+import { usageMiddleware } from '@/lib/usage';
 import { apiKeyAuthMiddleware } from '@/middlewares/api-key-auth.hono';
 import { connInfoMiddleware } from '@/middlewares/connInfo.hono';
 import { cookieAuthMiddleware } from '@/middlewares/cookie-auth.hono';
@@ -36,6 +37,7 @@ export default function createHonoApp() {
     .use('*', cookieAuthMiddleware)
 
     .use('*', dbD1Middleware)
+    .use('*', usageMiddleware)
 
     .use('*', servicesAppMiddleware)
     .use('*', prettyJSON());
