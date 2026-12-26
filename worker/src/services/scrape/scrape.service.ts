@@ -38,6 +38,25 @@ interface FetchPageResult {
   isIframeAllowed: boolean;
 }
 
+/** The class words for which Readability drops an element as page furniture. */
+const FURNITURE =
+  /-ad-|ai2html|banner|breadcrumbs|combx|comment|community|cover-wrap|disqus|extra|footer|gdpr|header|legends|menu|related|remark|replies|rss|shoutbox|sidebar|skyscraper|social|sponsor|supplemental|ad-break|agegate|pagination|pager|popup|yom-remote/i;
+
+/**
+ * Removes utility classes such as `mt-[calc(var(--banner-h))]`. They name a
+ * size, not what the element is, yet Readability would drop the element for
+ * the word "banner" and lose whole sections of the page.
+ */
+function removeMisleadingClasses($: cheerio.CheerioAPI) {
+  const misleads = (name: string) => /[[(]/.test(name) && FURNITURE.test(name);
+  $('[class]').each((_, element) => {
+    const names = ($(element).attr('class') ?? '').split(/\s+/);
+    if (names.some(misleads)) {
+      $(element).attr('class', names.filter((n) => !misleads(n)).join(' '));
+    }
+  });
+}
+
 export class ScrapeService {
   // Helper method to determine if iframe embedding is allowed
   private isIframeAllowed(
@@ -316,6 +335,8 @@ export class ScrapeService {
           }
         }
       });
+
+      removeMisleadingClasses($);
 
       // Create a new Readability instance and parse the article
       const result: ReadabilityResult = new Readability($, {

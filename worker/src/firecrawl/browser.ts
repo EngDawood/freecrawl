@@ -113,7 +113,10 @@ export async function extractContent(
           content: body.outerHTML,
         };
       },
-      onlyMainContent ? 'script, style, nav, header, footer' : 'script, style',
+      // A header inside a section holds its heading, not the site's menu.
+      onlyMainContent
+        ? 'script, style, nav, header:not(:is(main, article, section) header), footer'
+        : 'script, style',
     );
 
     const links = wants('links')
