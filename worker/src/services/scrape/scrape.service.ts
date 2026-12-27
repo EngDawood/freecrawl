@@ -23,10 +23,11 @@ import type {
 import { Readability } from '@paoramen/cheer-reader';
 import type { CheerioOptions } from 'cheerio';
 import * as cheerio from 'cheerio';
-import { logError, logWarn } from '@/utils/loggers';
+import { logError } from '@/utils/loggers';
 import { RobotsParser } from '@/utils/meta/robots-parser';
 import { SitemapParser } from '@/utils/meta/sitemap-parser';
 import { HTMLRewriterCleaning } from '../html-cleaning/html-cleaning.service';
+import { keepPageContent, lostContent } from '../html-cleaning/page-content';
 
 interface MetaFilesOptions {
   robots?: boolean;
@@ -55,6 +56,23 @@ function removeMisleadingClasses($: cheerio.CheerioAPI) {
       $(element).attr('class', names.filter((n) => !misleads(n)).join(' '));
     }
   });
+}
+
+function makeUrlsAbsolute($: cheerio.CheerioAPI, baseUrl: string) {
+  for (const [selector, name] of [
+    ['img[src]', 'src'],
+    ['a[href]', 'href'],
+  ] as const) {
+    $(selector).each((_, element) => {
+      const value = $(element).attr(name);
+      // Links with a scheme are whole, and "#part" stays within the page.
+      if (value && !/^(#|[a-z][a-z\d+.-]*:)/i.test(value)) {
+        if (URL.canParse(value, baseUrl)) {
+          $(element).attr(name, new URL(value, baseUrl).href);
+        }
+      }
+    });
+  }
 }
 
 export class ScrapeService {
@@ -322,20 +340,7 @@ export class ScrapeService {
         },
       });
 
-      // Fix relative URLs for images
-      $('img').each((_, element) => {
-        const src = $(element).attr('src');
-        if (src && !src.startsWith('http') && !src.startsWith('data:')) {
-          try {
-            // Convert relative URLs to absolute
-            const absoluteUrl = new URL(src, url).href;
-            $(element).attr('src', absoluteUrl);
-          } catch (urlError) {
-            logWarn('Error converting image URL:', urlError);
-          }
-        }
-      });
-
+      makeUrlsAbsolute($, url);
       removeMisleadingClasses($);
 
       // Create a new Readability instance and parse the article
@@ -358,7 +363,23 @@ export class ScrapeService {
         }
       }
 
-      return result;
+      // Readability changed the first document, so parse the page again.
+      const page = cheerio.load(rawHtml, {
+        ...options?.cheerioOptions,
+        xml: {
+          xmlMode: false,
+        },
+      });
+      makeUrlsAbsolute(page, url);
+      keepPageContent(page);
+      const article = cheerio.load(result?.content ?? '', {
+        xml: {
+          xmlMode: false,
+        },
+      });
+      return lostContent(article, page)
+        ? { ...result, content: page.html() }
+        : result;
     } catch (error) {
       logError('Error in Reader Cleaning:', error);
       throw new Error('Failed to clean HTML with reader cleaning!');
