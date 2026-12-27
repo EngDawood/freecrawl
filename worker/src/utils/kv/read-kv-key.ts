@@ -2,7 +2,7 @@ import type { ReadOptions } from '@freecrawl/types/routers/read';
 import { sha256Hash, stableStringify } from '../hash/hash-tools';
 
 /** Raise this when the same page gives different content, to skip old entries. */
-const CONTENT_VERSION = 2;
+const CONTENT_VERSION = 3;
 
 /**
  * Generates a deterministic cache key for read endpoint KV storage.
