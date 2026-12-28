@@ -1,9 +1,10 @@
 import type { Session } from '@freecrawl/auth/types';
 import { createMiddleware } from 'hono/factory';
 import { verify } from 'hono/jwt';
-import { isApiKey, verifyApiKey } from '@/lib/api-keys';
+import { hashKey, isApiKey, verifyApiKey } from '@/lib/api-keys';
 import type { AppBindings, AppContext } from '@/lib/context';
 import { ownerSession } from '@/lib/owner';
+import { isTestKey, verifyTestKey } from '@/lib/test-key';
 import { isOAuthPublicPath } from '@/oauth/oauth';
 import { resolveAuthMode } from '@/utils/auth-mode';
 import { logDebug, logError, logWarn } from '@/utils/loggers';
@@ -138,6 +139,17 @@ export const jwtAuthMiddleware = createMiddleware<AppBindings>(
     if (!token) {
       logWarn('🚨 Missing Authorization Bearer token');
       return unauthorized(c);
+    }
+
+    if (isTestKey(token)) {
+      const result = await verifyTestKey(c, await hashKey(token));
+      if ('error' in result) {
+        logWarn('🚨 Test key refused:', result.error);
+        return c.json({ error: result.error }, result.status);
+      }
+      c.set('apiKeyId', result.id);
+      c.set('session', ownerSession(result.id));
+      return next();
     }
 
     if (isApiKey(token)) {

@@ -7,7 +7,9 @@
     "typecheck": "pnpm -C worker typecheck && pnpm -C web typecheck",
     "build:web": "pnpm -C web build",
     "build": "pnpm build:web && pnpm -C worker exec wrangler deploy --dry-run --minify --outdir dist",
-    "deploy": "pnpm build:web && pnpm -C worker exec wrangler deploy --minify",
+    "deploy": "pnpm build:web && pnpm -C worker exec node scripts/deploy.mjs",
+    "preview": "pnpm -C worker exec node scripts/deploy.mjs --preview",
+    "test-key": "node worker/scripts/new-test-key.mjs",
     "migrate": "pnpm -C worker exec node scripts/migrate-remote.mjs"
   },
   "devDependencies": {

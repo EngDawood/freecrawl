@@ -5,6 +5,7 @@ import {
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { createRouterClient } from '@orpc/server';
 import type { ORPCContext } from '@/lib/context';
+import { isTestKeyId } from '@/lib/test-key';
 import { router } from '@/routers';
 import { registerBrowserTools } from './tools/browser';
 import { registerLinksTools } from './tools/links';
@@ -51,7 +52,9 @@ export function createMcpServer(context: ORPCContext, onCall: OnToolCall) {
   reportCalls(server, onCall);
   registerReadTools(server, client);
   registerLinksTools(server, client);
-  registerLogsTools(server, client);
+  if (!isTestKeyId(context.var.apiKeyId)) {
+    registerLogsTools(server, client);
+  }
   registerBrowserTools(server);
 
   return server;

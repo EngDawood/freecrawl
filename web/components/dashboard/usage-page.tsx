@@ -19,6 +19,9 @@ const RANGES = ['7', '30', '90'] as const;
 /** Select has no empty value. */
 const ALL = 'all';
 
+/** Keys that agents make to test a deploy. The worker names them so. */
+const TEST_KEY = /^test_/;
+
 const count = (n: number) => n.toLocaleString('en-US');
 
 export function UsagePage() {
@@ -66,7 +69,12 @@ export function UsagePage() {
               client
                 ? undefined
                 : (id) =>
-                    names.get(id) ?? (keys.isPending ? '…' : 'Deleted key')
+                    names.get(id) ??
+                    (TEST_KEY.test(id)
+                      ? 'Agent test key'
+                      : keys.isPending
+                        ? '…'
+                        : 'Deleted key')
             }
             usage={data}
           />

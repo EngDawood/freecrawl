@@ -1,31 +1,20 @@
 // Applies the D1 migrations to the database the deployed worker is bound to.
-// wrangler.jsonc has no database_id, which `d1 migrations apply --remote`
-// requires, so read it from the deployed worker and pass a temporary config.
-import { execFileSync } from 'node:child_process';
+// `d1 migrations apply --remote` requires a database_id, so read it from the
+// deployed worker and pass a temporary config.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { unstable_readConfig } from 'wrangler';
+import {
+  config,
+  deployedBindings,
+  root,
+  wrangler,
+} from './deployed-worker.mjs';
 
-const root = resolve(import.meta.dirname, '..');
-const { name, compatibility_date, d1_databases } = unstable_readConfig({
-  config: join(root, 'wrangler.jsonc'),
-});
+const { name, compatibility_date, d1_databases } = config;
 const db = d1_databases.find(({ binding }) => binding === 'DB_V0');
 
-function wranglerJson(...args) {
-  const out = execFileSync('wrangler', [...args, '--name', name, '--json'], {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: ['inherit', 'pipe', 'inherit'],
-  });
-  // Wrangler may print notices, such as its proxy one, before the JSON.
-  return JSON.parse(out.slice(out.search(/^[[{]/m)));
-}
-
-const { versions } = wranglerJson('deployments', 'status');
-const version = wranglerJson('versions', 'view', versions[0].version_id);
-const remote = version.resources.bindings.find(
+const remote = deployedBindings().find(
   (binding) => binding.type === 'd1' && binding.name === db.binding,
 );
 if (!remote) {
@@ -37,9 +26,9 @@ if (!remote) {
 
 const dir = mkdtempSync(join(tmpdir(), 'freecrawl-migrate-'));
 try {
-  const config = join(dir, 'wrangler.json');
+  const file = join(dir, 'wrangler.json');
   writeFileSync(
-    config,
+    file,
     JSON.stringify({
       name,
       compatibility_date,
@@ -52,10 +41,14 @@ try {
       ],
     }),
   );
-  execFileSync(
-    'wrangler',
-    ['d1', 'migrations', 'apply', db.binding, '--remote', '--config', config],
-    { cwd: root, stdio: 'inherit' },
+  wrangler(
+    'd1',
+    'migrations',
+    'apply',
+    db.binding,
+    '--remote',
+    '--config',
+    file,
   );
 } finally {
   rmSync(dir, { recursive: true, force: true });
