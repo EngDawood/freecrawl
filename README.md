@@ -23,6 +23,8 @@ pnpm run deploy
 
 Run `pnpm migrate` right after the first deploy, which creates the database, and after every deploy that adds a migration. Until then nobody can log in to the web app.
 
+With Cloudflare's GitHub connection, set the build command to `pnpm run build`, the deploy command to `pnpm run deploy` and the preview command to `pnpm run preview`. Agents can then test what they push with a one-hour key; see `skills/freecrawl-dev`.
+
 `wrangler.jsonc` has no resource IDs, so the same config deploys to any Cloudflare account. Wrangler reuses the KV namespaces and D1 database the worker already has, and creates them if they are missing. If your login can reach several accounts, set `CLOUDFLARE_ACCOUNT_ID` to choose one: deploying to the wrong account creates a new, empty worker there.
 
 Two Wrangler secrets are not stored in this repo. `MCP_OAUTH_PASSWORD` (24+ characters) is the password for the web app and for the MCP consent page:

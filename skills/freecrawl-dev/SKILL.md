@@ -55,10 +55,24 @@ Restart it after every `build:web`: it returns 500 for pages once `web/out` is r
 
 Mint a token with `JWT_SECRET=dev` (see `freecrawl-api`). The first browser call downloads Chrome. Code passed to `page.evaluate` runs in the page, where the bundler's helpers do not exist: keep it free of named inner functions, and test with `--minify` too, since deploys are minified.
 
+## Test a pushed version
+
+A test key lets you call the version you just pushed without asking the user for an API key. Make one only when you changed the worker or the web app and need to check that change once deployed.
+
+1. `pnpm test-key` saves a key in `.test-key` (git-ignored) and prints a `Test-Key: <hash>` line.
+2. Put that line, alone on a line, in the message of the last commit you push. The key itself stays out of commits, pull requests and chat.
+3. Once the Cloudflare build is done, call the preview URL from its pull request comment: `curl -H "Authorization: Bearer $(cat .test-key)" "$URL/read?url=https://example.com"`. `/mcp` takes the same key.
+4. Merging that commit gives production the same key.
+
+The key lasts one hour from the deploy, for 200 tool calls, and cannot read logs. Each deploy ends the previous key of that branch, or of production, within about a minute, even when it brings no new key. Expired? Make a new key and push it with your next change.
+
+Previews use the live database and KV, so treat writes and deletes there as production ones, and a migration must be applied before its preview works.
+
 ## Deploy
 
 Use the root scripts (`pnpm run deploy`, `pnpm migrate`); bare `pnpm deploy` is a pnpm built-in. `wrangler.jsonc` has no `env.production`, so the `deploy` script inside `worker/` fails against it.
 
+- Cloudflare builds every push: `main` runs `pnpm run deploy`, other branches run `pnpm run preview`. Both go through `worker/scripts/deploy.mjs` and expect `web/out` to be built. The preview command is set per account, in the worker's build settings.
 - `name` in `wrangler.jsonc` decides which worker is deployed. A name that does not match the existing worker creates a new one without its secrets.
 - `pnpm build` builds the web app and a dry-run bundle; run it before deploying.
 - `AUTH_MODE=jwt`. `JWT_SECRET` is a Wrangler secret (`wrangler secret put JWT_SECRET` from `worker/`), never committed. `MCP_OAUTH_PASSWORD` (24+ characters) gates the web app and the MCP OAuth consent page and is set the same way; without it `/oauth/authorize` returns 503 and nobody can log in to `/app`. `worker/.dev.vars.example` lists secret names only.

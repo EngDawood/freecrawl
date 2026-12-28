@@ -9,6 +9,10 @@ node_modules/
 # prod
 dist/
 
+# Agent test key (pnpm test-key) and the preview's generated config
+.test-key
+wrangler.preview.tmp.json
+
 # dev
 .yarn/
 !.yarn/releases

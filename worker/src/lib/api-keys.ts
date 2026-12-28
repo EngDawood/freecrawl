@@ -20,7 +20,7 @@ export const isApiKey = (token: string) => token.startsWith(PREFIX);
 
 const nowIso = () => new Date().toISOString();
 
-async function hashKey(key: string) {
+export async function hashKey(key: string) {
   const digest = await crypto.subtle.digest(
     'SHA-256',
     new TextEncoder().encode(key),

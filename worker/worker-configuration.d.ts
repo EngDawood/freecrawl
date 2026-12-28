@@ -26,6 +26,7 @@ declare namespace Cloudflare {
 		DATABASE_URL: string;
 		JWT_SECRET: string;
 		MCP_OAUTH_PASSWORD: string;
+		TEST_KEY?: string;
 		GITHUB_CLIENT_SECRET: string;
 		GOOGLE_CLIENT_SECRET: string;
 		RESEND_API_KEY: string;
@@ -41,6 +42,7 @@ declare namespace Cloudflare {
 		DATABASE_URL: string;
 		JWT_SECRET: string;
 		MCP_OAUTH_PASSWORD: string;
+		TEST_KEY?: string;
 		GITHUB_CLIENT_SECRET: string;
 		GOOGLE_CLIENT_SECRET: string;
 		RESEND_API_KEY: string;
